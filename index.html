@@ -1,0 +1,1853 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Конструктор завтраков</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#ffffff;--ink:#1c1f24;--muted:#6b7280;--line:#e3e6ea;--accent:#2f7d5d;--accent-ink:#ffffff;--warn:#b45309;--bad:#b91c1c;--chip:#eef2f5;--radius:14px}
+@media(prefers-color-scheme:dark){:root{--bg:#14171b;--panel:#1c2026;--ink:#e8eaed;--muted:#9aa3ad;--line:#2c323a;--accent:#4caf85;--accent-ink:#10231b;--warn:#e0a24a;--bad:#ef6b6b;--chip:#252b33}}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+.top{padding:14px 14px 8px}
+.top h1{margin:0;font-size:19px;letter-spacing:-.2px}
+.sub{color:var(--muted);font-size:12.5px;margin-top:3px}
+.tabs{display:flex;gap:4px;padding:0 10px 10px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border:0;background:transparent;color:var(--muted);padding:8px 11px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+.tabs button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 0 var(--line),0 1px 6px rgba(0,0,0,.06);font-weight:600}
+main{padding:0 10px 90px}
+.screen{display:none}
+.screen.on{display:block}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+label.field{display:block;font-size:12px;color:var(--muted)}
+label.field input,label.field select,label.field textarea{width:100%;margin-top:3px;padding:9px 10px;font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px}
+label.field textarea{min-height:60px;resize:vertical}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 0 10px}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+button{font:inherit}
+button.primary{width:100%;padding:13px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-size:16px;font-weight:600;cursor:pointer}
+button.primary:active{transform:scale(.995)}
+button.ghost{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;font-size:14px}
+button.danger{color:var(--bad);border-color:var(--bad)}
+.msg{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--chip);font-size:13.5px;color:var(--warn)}
+.msg.bad{color:var(--bad)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:12px}
+.card>header{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.card .date{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;padding-top:2px}
+.card h2{margin:0;font-size:16px;flex:1;line-height:1.3}
+.badge{font-weight:700;font-size:13px;padding:4px 9px;border-radius:999px;background:var(--chip);white-space:nowrap}
+.badge.good{color:var(--accent)}
+.badge.mid{color:var(--warn)}
+.badge.low{color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--chip);color:var(--muted)}
+.chip b{color:var(--ink);font-weight:600}
+.meta{font-size:13px;color:var(--muted);margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+.table-wrap{overflow-x:auto;margin:0 -12px;padding:0 12px}
+th,td{padding:6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{color:var(--muted);font-weight:500;font-size:12px}
+tr.total td{font-weight:700;border-bottom:0}
+.packets{display:grid;gap:8px;margin-top:10px}
+.packet{border:1px dashed var(--line);border-radius:12px;padding:9px 10px}
+.packet h4{margin:0 0 5px;font-size:13px}
+.packet ul{margin:0;padding-left:18px;font-size:13.5px}
+.packet li{margin:2px 0}
+.packet .hint{color:var(--muted);font-size:12px}
+details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;font-size:13.5px;color:var(--muted);padding:4px 0}
+.fired{list-style:none;margin:6px 0 0;padding:0;font-size:13px}
+.fired li{padding:3px 0;border-bottom:1px dashed var(--line)}
+.fired li:last-child{border:0}
+.fired .plus{color:var(--accent)}
+.fired .minus{color:var(--bad)}
+.fired .zero{color:var(--muted)}
+.micro{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px}
+.micro div{background:var(--chip);border-radius:9px;padding:6px 8px;font-size:12.5px}
+.micro b{display:block;font-size:14px}
+.catalog-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.catalog-row:last-child{border-bottom:0}
+.catalog-row .name{flex:1;min-width:0}
+.catalog-row .name small{display:block;color:var(--muted);font-size:12px}
+.catalog-row .kcal{font-size:13px;color:var(--muted);white-space:nowrap}
+.catalog-row button.ghost{padding:6px 10px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:0 0 auto}
+.dot.off{background:var(--line)}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:90vh;background:var(--panel);color:var(--ink)}
+dialog:not([open]){display:none}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg-body{padding:14px;overflow-y:auto;max-height:86vh}
+.dlg-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.dlg-head h3{margin:0;font-size:16px}
+.dlg-foot{display:flex;gap:8px;margin-top:12px}
+.dlg-foot button{flex:1}
+.grid-fields{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tag-note{font-size:12px;color:var(--muted);margin:4px 0 8px}
+.hist-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hist-row .d{color:var(--muted);font-size:12.5px;width:74px;flex:0 0 auto}
+.hist-row .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rule-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.rule-row select{padding:5px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.rule-row .sp{flex:1}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+.toast.on{opacity:.95}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Конструктор завтраков</h1>
+  <div id="subtitle" class="sub"></div>
+</header>
+<nav class="tabs">
+  <button data-screen="gen" class="on">Генератор</button>
+  <button data-screen="cat">Каталог</button>
+  <button data-screen="hist">История</button>
+  <button data-screen="rules">Правила</button>
+  <button data-screen="data">Данные</button>
+</nav>
+<main>
+  <section id="screen-gen" class="screen on"></section>
+  <section id="screen-cat" class="screen"></section>
+  <section id="screen-hist" class="screen"></section>
+  <section id="screen-rules" class="screen"></section>
+  <section id="screen-data" class="screen"></section>
+</main>
+<dialog id="dlg"></dialog>
+
+<script>
+const DATA_VERSION = 1;
+function mkIng(o) {
+  const base = {
+    cat: 'base', roles: null,
+    kcal: null, p: null, f: null, c: null,
+    fiber: null, sugar: null, satfat: null,
+    mg: null, fe: null, zn: null, se: null, ca: null, k: null, b12: null, ala: null,
+    absorb: 2, heat: 'ok', thermo: 'hot', cd: null,
+    min: 20, max: 60, def: 40,
+    tags: [], subs: [], avail: true, note: '', src: 'manual', usda: null
+  };
+  const out = Object.assign(base, o);
+  if (!out.roles) out.roles = [out.cat];
+  return out;
+}
+const ING_DEFAULTS = [
+  mkIng({ id:'buckwheat_flakes', name:'Гречневые хлопья', cat:'base', absorb:2, min:20, max:60, def:45, tags:['neutral','earthy'], note:'Заливать 90 °C, 5–10 мин', usda:{ note:'прокси: гречка сухая (крупа)', kcal:343, p:13.2, f:3.4, c:71.5, fiber:10, satfat:0.7, sugar:0, mg:231, fe:2.2, zn:2.4, se:8.3, ca:18, k:460, ala:0.04 }}),
+  mkIng({ id:'barley_flakes', name:'Ячменные хлопья', cat:'base', absorb:2.2, min:20, max:60, def:45, tags:['neutral','sweetish'], note:'Плотные: 90 °C, 10 мин', usda:{ note:'прокси: ячмень (крупа)', kcal:352, p:9.9, f:1.2, c:77.7, fiber:15.6, satfat:0.24, sugar:0.8, mg:133, fe:3.6, zn:2.8, se:37.7, ca:33, k:280, ala:0.01 }}),
+  mkIng({ id:'green_buckwheat_flakes', name:'Хлопья из зелёной гречки', cat:'base', absorb:2, min:20, max:60, def:45, tags:['mild','grassy'], note:'Заливать 90 °C, 5–10 мин', usda:{ note:'прокси: гречка сухая (крупа)', kcal:343, p:13.2, f:3.4, c:71.5, fiber:10, satfat:0.7, sugar:0, mg:231, fe:2.2, zn:2.4, se:8.3, ca:18, k:460, ala:0.04 }}),
+  mkIng({ id:'rye_flakes', name:'Ржаные хлопья', cat:'base', absorb:2.2, min:20, max:60, def:45, tags:['sourish','rye'], note:'Плотные: 90 °C, 10 мин', usda:{ note:'прокси: рожь (зерно)', kcal:338, p:10.3, f:1.6, c:75.9, fiber:15.1, satfat:0.2, sugar:1.0, mg:110, fe:2.6, zn:2.6, se:13.9, ca:24, k:510, ala:0.05 }}),
+  mkIng({ id:'einkorn_flakes', name:'Хлопья из однозернянки', cat:'base', absorb:2, min:20, max:60, def:45, tags:['neutral','wheat'], note:'Заливать 90 °C, 5–10 мин', usda:{ note:'прокси: пшеница цельная', kcal:327, p:15.0, f:2.5, c:71.2, fiber:12.2, satfat:0.4, sugar:0.4, mg:144, fe:3.2, zn:3.0, se:4.4, ca:29, k:363, ala:0.03 }}),
+  mkIng({ id:'flax_porridge', name:'Льняная каша (измельчённый лён)', cat:'base', absorb:3.5, min:12, max:30, def:20, tags:['nutty','mucilage'], heat:'sensitive', note:'Густеет сильно; омега-3 лучше не в кипяток', kcal:534, p:18.3, f:42.2, c:28.9, fiber:27.3, satfat:3.7, sugar:1.6, mg:392, fe:5.7, zn:4.3, se:25.4, ca:255, k:813, b12:0, ala:22.8, src:'usda' }),
+  mkIng({ id:'micellar_protein', name:'Мицеллярный протеин без вкуса', cat:'protein', absorb:2, heat:'cold', thermo:'cold', min:8, max:20, def:15, tags:['neutral'], note:'Только после остывания (~60 °C), иначе комкуется' }),
+  mkIng({ id:'pea_protein', name:'Гороховый протеин', cat:'protein', absorb:2, heat:'cold', thermo:'cold', min:8, max:20, def:15, tags:['beany'], note:'Не более 20 г; добавлять после остывания' }),
+  mkIng({ id:'chia', name:'Семена чиа', cat:'fat', absorb:9, min:3, max:7, def:5, tags:['neutral'], note:'Забирает ~9 г воды на 1 г', kcal:486, p:16.5, f:30.7, c:42.1, fiber:34.4, satfat:3.3, sugar:0, mg:335, fe:7.7, zn:4.6, se:55.2, ca:631, k:407, b12:0, ala:17.8, src:'usda' }),
+  mkIng({ id:'hemp', name:'Конопляные семена дробленые', cat:'fat', absorb:1.5, min:5, max:15, def:8, tags:['earthy','green'], heat:'sensitive', kcal:553, p:31.6, f:48.8, c:8.7, fiber:4.0, satfat:4.6, sugar:1.5, mg:700, fe:8.0, zn:9.9, se:0, ca:70, k:1200, b12:0, ala:8.0, src:'usda' }),
+  mkIng({ id:'pumpkin_seeds', name:'Тыквенные семечки', cat:'fat', absorb:1, min:5, max:15, def:10, tags:['nutty'], kcal:559, p:30.2, f:49.0, c:10.7, fiber:6.0, satfat:8.7, sugar:1.4, mg:592, fe:8.8, zn:7.8, se:9.4, ca:46, k:809, b12:0, ala:0.12, src:'usda' }),
+  mkIng({ id:'coconut_flakes', name:'Кокосовая стружка', cat:'fat', absorb:2, min:3, max:12, def:5, tags:['sweet','tropical'], kcal:660, p:6.9, f:64.5, c:23.7, fiber:16.3, satfat:57.2, sugar:6.4, mg:90, fe:3.4, zn:2.0, se:18.7, ca:26, k:543, b12:0, ala:0.03, src:'usda' }),
+  mkIng({ id:'sunflower_seeds', name:'Семечки подсолнечные', cat:'fat', absorb:1, min:5, max:12, def:8, tags:['neutral','nutty'], kcal:584, p:20.8, f:51.5, c:20.0, fiber:8.6, satfat:4.5, sugar:2.6, mg:325, fe:5.3, zn:5.0, se:53.0, ca:78, k:645, b12:0, ala:0.03, src:'usda' }),
+  mkIng({ id:'spirulina', name:'Спирулина в порошке', cat:'fat', absorb:1, heat:'cold', thermo:'cold', min:1, max:3, def:2, tags:['marine','green'], cd:7, note:'Не в кипяток; B12 — псевдоформа, не считаем', kcal:290, p:57.5, f:7.7, c:23.9, fiber:3.6, satfat:2.7, sugar:3.1, mg:195, fe:28.1, zn:2.0, se:7.2, ca:120, k:1363, b12:0, ala:0.8, src:'usda' }),
+  mkIng({ id:'cocoa', name:'Какао-порошок неалкализованный', cat:'fat', absorb:2, min:3, max:10, def:6, tags:['choco','bitter'], kcal:228, p:19.6, f:13.7, c:57.9, fiber:33.2, satfat:8.1, sugar:1.8, mg:499, fe:13.9, zn:6.8, se:14.3, ca:128, k:1524, b12:0, ala:0.1, src:'usda' }),
+  mkIng({ id:'cranberry', name:'Клюква сушёная', cat:'topping', absorb:1.5, min:5, max:15, def:8, tags:['sour','berry'], kcal:308, p:0.1, f:0.4, c:82.4, fiber:5.7, satfat:0.04, sugar:72.6, mg:4, fe:0.4, zn:0.1, se:0.6, ca:8, k:40, b12:0, ala:0, src:'usda' }),
+  mkIng({ id:'goji', name:'Ягоды годжи', cat:'topping', absorb:2, min:5, max:12, def:8, tags:['sweet-sour','berry'], kcal:349, p:14.3, f:0.4, c:77.1, fiber:13.0, satfat:0.1, sugar:45.6, mg:114, fe:6.8, zn:2.0, se:0.7, ca:190, k:1132, b12:0, ala:0, src:'usda' }),
+  mkIng({ id:'pistachio', name:'Фисташки (сырые, очищенные)', cat:'topping', absorb:1, min:5, max:15, def:10, tags:['nutty'], kcal:560, p:20.2, f:45.3, c:27.2, fiber:10.6, satfat:5.6, sugar:7.7, mg:121, fe:3.9, zn:2.2, se:7.2, ca:105, k:1025, b12:0, ala:0.25, src:'usda' }),
+  mkIng({ id:'walnut', name:'Грецкий орех', cat:'topping', absorb:1, min:5, max:15, def:10, tags:['nutty'], kcal:654, p:15.2, f:65.2, c:13.7, fiber:6.7, satfat:6.1, sugar:2.6, mg:158, fe:2.9, zn:3.1, se:4.9, ca:98, k:441, b12:0, ala:9.1, src:'usda' }),
+  mkIng({ id:'brazil_nut', name:'Бразильский орех', cat:'topping', absorb:1, min:5, max:5, def:5, tags:['nutty','earthy'], cd:7, note:'1 шт ≈ 96 мкг селена = ~137 % нормы. Не чаще 1 раза в 7 дней', kcal:659, p:14.3, f:67.1, c:11.7, fiber:7.5, satfat:16.1, sugar:2.3, mg:376, fe:2.4, zn:4.1, se:1917, ca:160, k:659, b12:0, ala:0, src:'usda' }),
+  mkIng({ id:'blueberry_dried', name:'Голубика сушёная', cat:'topping', absorb:1.5, min:5, max:15, def:8, tags:['berry','sweet'], kcal:317, p:2.5, f:2.5, c:79.2, fiber:7.5, satfat:0.2, sugar:62.5, mg:9, fe:0.9, zn:0.2, se:0.5, ca:19, k:225, b12:0, ala:0.05, src:'usda' }),
+  mkIng({ id:'cow_milk', name:'Коровье молоко 2.5%', cat:'liquid', absorb:1, heat:'cold', thermo:'cold', min:50, max:120, def:100, tags:['neutral'], kcal:52, p:2.8, f:2.5, c:4.7, fiber:0, satfat:1.6, sugar:4.7, mg:12, fe:0.03, zn:0.4, se:2.5, ca:120, k:152, b12:0.45, ala:0.08, src:'usda' }),
+  mkIng({ id:'barley_chickpea_milk', name:'Ячменно-нутовое молоко с кокосом', cat:'liquid', absorb:1, heat:'cold', thermo:'cold', min:50, max:120, def:100, tags:['beany'], note:'Состав сильно зависит от бренда — заполни по упаковке' }),
+  mkIng({ id:'oat_milk', name:'Овсяное молоко', cat:'liquid', absorb:1, heat:'cold', thermo:'cold', min:50, max:120, def:100, tags:['neutral'] }),
+  mkIng({ id:'buckwheat_milk', name:'Гречневое молоко', cat:'liquid', absorb:1, heat:'cold', thermo:'cold', min:50, max:120, def:100, tags:['neutral'] }),
+  mkIng({ id:'rice_milk', name:'Рисовое молоко', cat:'liquid', absorb:1, heat:'cold', thermo:'cold', min:50, max:120, def:100, tags:['neutral'] })
+];
+const TASTE_PAIRS = {
+  'brazil_nut|cocoa': 1,
+  'buckwheat_flakes|cocoa': 2,
+  'buckwheat_flakes|cranberry': 1,
+  'buckwheat_flakes|pumpkin_seeds': 1,
+  'buckwheat_flakes|walnut': 1,
+  'barley_flakes|cocoa': 1,
+  'barley_flakes|walnut': 1,
+  'blueberry_dried|cocoa': 2,
+  'blueberry_dried|green_buckwheat_flakes': 2,
+  'blueberry_dried|pistachio': 1,
+  'blueberry_dried|walnut': 2,
+  'blueberry_dried|flax_porridge': 1,
+  'blueberry_dried|spirulina': -2,
+  'blueberry_dried|pea_protein': 0,
+  'cocoa|coconut_flakes': 2,
+  'cocoa|cranberry': 2,
+  'cocoa|goji': 1,
+  'cocoa|pistachio': 1,
+  'cocoa|walnut': 2,
+  'cocoa|hemp': 1,
+  'cocoa|flax_porridge': 1,
+  'cocoa|pea_protein': 1,
+  'cocoa|spirulina': 0,
+  'coconut_flakes|cranberry': 1,
+  'cranberry|hemp': -1,
+  'cranberry|pistachio': 2,
+  'cranberry|rye_flakes': 2,
+  'cranberry|sunflower_seeds': 1,
+  'cranberry|walnut': 1,
+  'cranberry|flax_porridge': 1,
+  'cranberry|spirulina': -2,
+  'cranberry|pea_protein': -1,
+  'goji|spirulina': -1,
+  'goji|walnut': 1,
+  'coconut_flakes|goji': 1,
+  'cocoa|green_buckwheat_flakes': 1,
+  'green_buckwheat_flakes|pistachio': 1,
+  'hemp|spirulina': -1,
+  'coconut_flakes|pumpkin_seeds': 1,
+  'pumpkin_seeds|spirulina': 1,
+  'pistachio|rye_flakes': 1,
+  'spirulina|sunflower_seeds': 0
+};
+const RDA = { kcal:2500, p:72, fiber:20, mg:420, fe:10, zn:12, se:70, ca:1000, k:3500, b12:3, ala:1.6, proteinPerMeal:22 };
+const SETTINGS_DEFAULT = {
+  kcalMin: 400, kcalMax: 450, weightCap: 300, brew: 'hot', liquid: false,
+  maxFats: 2, maxTops: 2,
+  cooldown: { base:7, protein:1, fat:5, topping:5, liquid:3 },
+  we: { taste:0.45, nutrition:0.3, tech:0.15, novelty:0.1 },
+  minConfidence: 50, days: 5, backupReminderDays: 7
+};
+</script>
+
+<script>
+const Store = (function () {
+  const DB_NAME = 'breakfast_constructor';
+  const DB_STORE = 'state';
+  const LS_KEY = 'breakfast.state.v1';
+  const LS_BACKUP = 'breakfast.backup.v1';
+  let db = null;
+  let mode = 'none';
+
+  function openDB() {
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = (v) => { if (!settled) { settled = true; resolve(v); } };
+      try {
+        if (typeof indexedDB === 'undefined' || !indexedDB) return done(null);
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const d = req.result;
+          if (!d.objectStoreNames.contains(DB_STORE)) d.createObjectStore(DB_STORE);
+        };
+        req.onsuccess = () => done(req.result);
+        req.onerror = () => done(null);
+        req.onblocked = () => done(null);
+        setTimeout(() => done(null), 1500);
+      } catch (e) { done(null); }
+    });
+  }
+
+  function lsGet() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function lsPut(v) {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify(v));
+      return true;
+    } catch (e) {
+      try {
+        localStorage.setItem(LS_BACKUP, JSON.stringify(Object.assign({}, v, { history: [] })));
+      } catch (e2) {}
+      return false;
+    }
+  }
+
+  function idbGet() {
+    return new Promise((resolve) => {
+      if (!db) return resolve(null);
+      try {
+        const tx = db.transaction(DB_STORE, 'readonly');
+        const req = tx.objectStore(DB_STORE).get('main');
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  }
+
+  function idbPut(v) {
+    return new Promise((resolve) => {
+      if (!db) return resolve(false);
+      try {
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).put(v, 'main');
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+        tx.onabort = () => resolve(false);
+      } catch (e) { resolve(false); }
+    });
+  }
+
+  const stamp = (v) => (v && typeof v._savedAt === 'number' ? v._savedAt : 0);
+
+  async function init() {
+    db = await openDB();
+    const ls = lsGet();
+    const id = await idbGet();
+    if (ls && id) mode = 'both';
+    else if (ls) mode = 'ls';
+    else if (id) mode = 'idb';
+    else mode = db ? 'idb' : 'ls';
+    return mode;
+  }
+
+  async function get() {
+    const ls = lsGet();
+    const id = await idbGet();
+    if (!ls) return id;
+    if (!id) return ls;
+    return stamp(id) >= stamp(ls) ? id : ls;
+  }
+
+  async function set(v) {
+    v._savedAt = Date.now();
+    const a = lsPut(v);
+    const b = await idbPut(v);
+    if (a && b) mode = 'both';
+    else if (b) mode = 'idb';
+    else if (a) mode = 'ls';
+    else mode = 'none';
+    return a || b;
+  }
+
+  function modeLabel() {
+    return { both: 'IndexedDB + localStorage', idb: 'IndexedDB', ls: 'localStorage', none: 'недоступно' }[mode] || mode;
+  }
+
+  async function usage() {
+    try {
+      if (navigator.storage && navigator.storage.estimate) {
+        const e = await navigator.storage.estimate();
+        return { used: e.usage || 0, quota: e.quota || 0 };
+      }
+    } catch (err) {}
+    return null;
+  }
+
+  async function persist() {
+    try {
+      if (navigator.storage && navigator.storage.persist) return await navigator.storage.persist();
+    } catch (e) {}
+    return false;
+  }
+
+  function exportFile(state, filename) {
+    const copy = Object.assign({}, state);
+    delete copy._savedAt;
+    const blob = new Blob([JSON.stringify(copy, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename || ('breakfast-' + new Date().toISOString().slice(0, 10) + '.json');
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
+  }
+
+  function importFile(file) {
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => {
+        try { resolve(JSON.parse(fr.result)); }
+        catch (e) { reject(new Error('Файл не похож на JSON-бэкап')); }
+      };
+      fr.onerror = () => reject(new Error('Не удалось прочитать файл'));
+      fr.readAsText(file);
+    });
+  }
+
+  return {
+    init, get, set, usage, persist, exportFile, importFile, modeLabel,
+    get mode() { return mode; }
+  };
+})();
+</script>
+
+<script>
+const Engine = (function () {
+  const KEYS = ['kcal','p','f','c','fiber','sugar','satfat','mg','fe','zn','se','ca','k','b12','ala'];
+  const MICRO = ['fiber','mg','fe','zn','se','ca','k','b12','ala'];
+  const CAT_ORDER = { base:0, protein:1, fat:2, topping:3, liquid:4 };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const r1 = (v) => Math.round(v * 10) / 10;
+  const r0 = (v) => Math.round(v);
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const toUTC = (iso) => {
+    const [y, m, d] = iso.split('-').map(Number);
+    return Date.UTC(y, m - 1, d);
+  };
+  const addDays = (iso, n) => new Date(toUTC(iso) + n * 86400000).toISOString().slice(0, 10);
+  const daysBetween = (a, b) => Math.round((toUTC(b) - toUTC(a)) / 86400000);
+
+  function pairKey(a, b) { return a < b ? a + '|' + b : b + '|' + a; }
+
+  function combos(arr, kmin, kmax) {
+    const out = [], n = arr.length;
+    for (let mask = 1; mask < (1 << n); mask++) {
+      const c = [];
+      for (let i = 0; i < n; i++) if (mask & (1 << i)) c.push(arr[i]);
+      if (c.length >= kmin && c.length <= kmax) out.push(c);
+    }
+    return out;
+  }
+
+  function totals(items, ingMap) {
+    const sum = {}, covMass = {};
+    let mass = 0;
+    for (const it of items) {
+      const ing = ingMap[it.id];
+      if (!ing) continue;
+      mass += it.g;
+      for (const k of KEYS) {
+        if (ing[k] == null) continue;
+        sum[k] = (sum[k] || 0) + ing[k] * it.g / 100;
+        covMass[k] = (covMass[k] || 0) + it.g;
+      }
+    }
+    const cov = {};
+    for (const k of KEYS) cov[k] = mass > 0 ? (covMass[k] || 0) / mass : 0;
+    return { sum, cov, mass };
+  }
+
+  function scoreTaste(items, ingMap, pairs) {
+    let pos = 0, neg = 0;
+    for (let i = 0; i < items.length; i++) {
+      for (let j = i + 1; j < items.length; j++) {
+        const a = ingMap[items[i].id], b = ingMap[items[j].id];
+        if (!a || !b) continue;
+        const s = pairs[pairKey(a.id, b.id)];
+        if (s > 0) pos += s; else if (s < 0) neg += s;
+      }
+    }
+    let taste = clamp(50 + Math.min(6, pos) * 7 + Math.max(-6, neg) * 9, 0, 100);
+    const fired = [];
+    const famCount = {};
+    const FAM = ['choco', 'berry', 'marine', 'nutty'];
+    for (const it of items) {
+      const tags = (ingMap[it.id] && ingMap[it.id].tags) || [];
+      for (const f of FAM) if (tags.includes(f)) famCount[f] = (famCount[f] || 0) + 1;
+    }
+    for (const f of FAM) {
+      if (famCount[f] > 2) {
+        taste -= 2 * (famCount[f] - 2);
+        fired.push({ id: 'B1', d: -2 * (famCount[f] - 2), t: `однообразие вкуса: ${famCount[f]} продукта семьи «${f}»` });
+      }
+    }
+    const strong = items.filter((it) => ((ingMap[it.id] && ingMap[it.id].tags) || []).some((t) => ['choco', 'sour', 'marine'].includes(t))).length;
+    if (strong >= 3) {
+      taste -= 6;
+      fired.push({ id: 'B2', d: -6, t: `${strong} «сильных» вкуса в одном рецепте` });
+    }
+    const ids = items.map((i) => i.id);
+    if (ids.includes('cranberry') && ids.includes('cocoa') && !ids.includes('coconut_flakes') && !ids.includes('micellar_protein')) {
+      taste -= 3;
+      fired.push({ id: 'B3', d: -3, t: 'клюква + какао без нейтральной ноты — кисловато' });
+    }
+    return { taste: clamp(Math.round(taste), 0, 100), fired };
+  }
+
+  function scoreNutrition(items, ingMap, T) {
+    let n = 50;
+    const fired = [];
+    const rule = (id, d, t) => { n += d; fired.push({ id, d, t }); };
+    const ids = items.map((i) => i.id);
+    const has = (x) => ids.includes(x);
+    const hasCat = (c) => items.some((i) => (ingMap[i.id] || {}).cat === c);
+
+    if (['rye_flakes', 'barley_flakes', 'einkorn_flakes'].some((b) => has(b)) && (has('pea_protein') || hasCat('liquid')))
+      rule('C1', +10, 'рожь/ячмень/однозернянка + бобовый или молочный белок — полный аминопрофиль');
+    if (has('micellar_protein') && has('pea_protein'))
+      rule('C2', +8, 'два протеина: медленный мицелляр + быстрый горох');
+    if (T.p >= 22) rule('C3', +12, `белка ${r1(T.p)} г — порог для мышц достигнут`);
+    else if (T.p >= 18) rule('C3', +5, `белка ${r1(T.p)} г — почти порог`);
+    else if (T.p < 15) rule('C3', -10, `белка всего ${r1(T.p)} г`);
+    if (T.mg >= 150) rule('C4', +12, `магний ${r0(T.mg)} мг — ${Math.round(T.mg / 420 * 100)} % нормы`);
+    else if (T.mg >= 100) rule('C4', +8, `магний ${r0(T.mg)} мг — ${Math.round(T.mg / 420 * 100)} % нормы`);
+    if (T.zn >= 3) rule('C5', +5, `цинк ${r1(T.zn)} мг`);
+    if (T.ala >= 1.5) rule('C6', +8, `омега-3 (ALA) ${r1(T.ala)} г`);
+    if (has('sunflower_seeds') && T.ala < 0.5) rule('C7', -8, 'много омега-6 (подсолнечные) без источника омега-3');
+    if (T.fiber > 15) rule('C8', -12, `клетчатки ${r1(T.fiber)} г — многовато для 300 г и НЭРБ`);
+    else if (T.fiber > 12) rule('C8', -4, `клетчатки ${r1(T.fiber)} г — на верхней границе`);
+    else if (T.fiber >= 8) rule('C8', +5, `клетчатки ${r1(T.fiber)} г — комфортный диапазон`);
+    else if (T.fiber < 5) rule('C8', -5, `клетчатки всего ${r1(T.fiber)} г`);
+    if (T.satfat > 12) rule('C9', -6, `насыщенных жиров ${r1(T.satfat)} г`);
+    else if (T.satfat <= 10) rule('C9', +3, `насыщенных жиров ${r1(T.satfat)} г`);
+
+    let fruitSugar = 0;
+    for (const it of items) {
+      const ing = ingMap[it.id];
+      if (ing && ing.cat === 'topping' && ing.sugar != null) fruitSugar += ing.sugar * it.g / 100;
+    }
+    if (fruitSugar > 15) rule('C10', -6, `сахара из сухофруктов ${r1(fruitSugar)} г`);
+    else if (fruitSugar <= 10) rule('C10', +3, `сахара из сухофруктов ${r1(fruitSugar)} г`);
+
+    const seedG = items.filter((i) => ['base', 'fat'].includes((ingMap[i.id] || {}).cat)).reduce((s, i) => s + i.g, 0);
+    if (seedG >= 30 && !hasCat('liquid') && !has('micellar_protein'))
+      rule('C11', -6, 'много цельных зерён и семян без животного белка — фитаты снижают усвоение Fe/Zn');
+    if (has('cocoa')) rule('C12', -4, 'какао: полифенолы умеренно тормозят усвоение растительного железа');
+    if (T.ca >= 250 && T.fe >= 2) rule('C13', -4, `кальций ${r0(T.ca)} мг конкурирует с железом ${r1(T.fe)} мг`);
+
+    if (!hasCat('liquid')) fired.push({ id: 'C14', d: 0, t: 'B12: источника нет (спирулина — псевдо-B12, не считается)' });
+    else fired.push({ id: 'C14', d: 0, t: `B12 из молока: ${r1(T.b12 || 0)} мкг` });
+
+    return { nutrition: clamp(Math.round(n), 0, 100), fired };
+  }
+
+  function scoreTech(items, ingMap, calc, settings) {
+    let t = 70;
+    const fired = [];
+    const ids = items.map((i) => i.id);
+    const ratio = calc.need > 0 ? calc.avail / calc.need : 2;
+
+    if (ratio >= 1.2 && ratio <= 1.7) { t += 8; fired.push({ id: 'D1', d: +8, t: `гидратация ${r1(ratio)}× — нормально` }); }
+    else if (ratio >= 1.05) { t += 4; fired.push({ id: 'D1', d: +4, t: `гидратация ${r1(ratio)}× — плотно, но размокнет` }); }
+    else if (ratio > 1.7 && ratio <= 2.2) { t -= 4; fired.push({ id: 'D1', d: -4, t: `гидратация ${r1(ratio)}× — почти суп` }); }
+    else if (ratio < 1.0) { t -= 12; fired.push({ id: 'D1', d: -12, t: `гидратации ${r1(ratio)}× — не размокнет` }); }
+    else { t -= 6; fired.push({ id: 'D1', d: -6, t: `гидратация ${r1(ratio)}× — слишком жидко` }); }
+
+    const sensitive = items.filter((i) => {
+      const ing = ingMap[i.id] || {};
+      return ing.heat === 'sensitive' && ing.thermo !== 'cold';
+    });
+    if (sensitive.length && settings.brew === 'hot') {
+      t -= 5;
+      fired.push({ id: 'D2', d: -5, t: `омега-3 (${sensitive.map((i) => (ingMap[i.id] || {}).name).join(', ')}) в кипяток — часть ALA окислится` });
+    }
+
+    if (ids.includes('rye_flakes') || ids.includes('barley_flakes'))
+      fired.push({ id: 'D3', d: 0, t: 'ржаные/ячменные хлопья — нужно 10 мин, не 5' });
+
+    return { tech: clamp(Math.round(t), 0, 100), fired };
+  }
+
+  function buildIndex(history) {
+    const lastUse = {};
+    const adjacentBase = {};
+    for (const r of history) {
+      for (const it of r.items) {
+        if (!lastUse[it.id] || r.date > lastUse[it.id]) lastUse[it.id] = r.date;
+      }
+      const base = r.items.find((i) => (r.baseId || '') === i.id) || r.items[0];
+      if (base) {
+        if (!adjacentBase[r.date]) adjacentBase[r.date] = [];
+        adjacentBase[r.date].push(base.id);
+      }
+    }
+    return { lastUse, adjacentBase };
+  }
+
+  function scoreNovelty(items, ingMap, hist, date, settings) {
+    let pen = 0;
+    const fired = [];
+    for (const it of items) {
+      const ing = ingMap[it.id];
+      if (!ing) continue;
+      const last = hist.lastUse[it.id];
+      if (!last) continue;
+      const gap = daysBetween(last, date);
+      if (gap < 0) continue;
+      const cd = ing.cd != null ? ing.cd : (settings.cooldown[ing.cat] || 0);
+      if (gap < cd) {
+        pen += 45 * (1 - gap / cd);
+        fired.push({ id: 'F', d: 0, t: `${ing.name}: последний раз ${gap} дн. назад (cooldown ${cd})` });
+      }
+    }
+    return { novelty: clamp(Math.round(100 - pen), 0, 100), fired };
+  }
+
+  function recalc(items, ingMap, base, settings) {
+    let solid = 0, milk = 0, need = 0, kcal = 0, baseKcal = 0;
+    for (const it of items) {
+      const ing = ingMap[it.id];
+      kcal += (ing.kcal || 0) * it.g / 100;
+      if (it.id === base.id) baseKcal += (ing.kcal || 0) * it.g / 100;
+      if (ing.cat === 'liquid') {
+        milk += it.g;
+        need += (ing.absorb || 1) * it.g * 0.2;
+      } else {
+        solid += it.g;
+        need += (ing.absorb || 1) * it.g;
+      }
+    }
+    const water = settings.weightCap - solid - milk;
+    return { solid, milk, water, need, avail: water + milk, kcal, baseKcal };
+  }
+
+  function profileName(items, ingMap) {
+    const tags = items.flatMap((i) => (ingMap[i.id] || {}).tags || []);
+    const has = (t) => tags.includes(t);
+    if (has('marine')) return 'зелёно-морской';
+    if (has('choco') && has('berry')) return 'шоколадно-ягодный';
+    if (has('choco')) return 'шоколадно-ореховый';
+    if (has('berry') && has('nutty')) return 'ягодно-ореховый';
+    if (has('berry')) return 'ягодный';
+    if (has('tropical')) return 'кокосово-ореховый';
+    if (has('nutty')) return 'ореховый';
+    return 'нейтральный';
+  }
+
+  function tryBuild(base, prot, fats, tops, liq, ctx) {
+    const { settings: S, ingMap, rng, pairs, hist, date } = ctx;
+    const items = [];
+    const put = (ing, g) => { if (g > 0) items.push({ id: ing.id, g: Math.round(g) }); };
+    const jit = (ing) => clamp(Math.round(ing.def * (0.75 + 0.5 * rng())), ing.min, ing.max);
+
+    put(prot, jit(prot));
+    for (const f of fats) put(f, jit(f));
+    for (const t of tops) put(t, jit(t));
+    if (liq) put(liq, jit(liq));
+
+    let others = 0;
+    for (const it of items) others += (ingMap[it.id].kcal || 0) * it.g / 100;
+    const target = S.kcalMin + (S.kcalMax - S.kcalMin) * rng();
+    let baseG = Math.round((target - others) / (base.kcal / 100));
+    baseG = clamp(baseG, base.min, base.max);
+    if (others > target) return null;
+    if (baseG < base.min) return null;
+    put(base, baseG);
+
+    let calc = recalc(items, ingMap, base, S);
+
+    for (const it of items) {
+      const ing = ingMap[it.id];
+      if (ing.cd != null) {
+        const last = ctx.hist.lastUse[it.id];
+        if (last) {
+          const gap = daysBetween(last, date);
+          if (gap >= 0 && gap < ing.cd) return null;
+        }
+      }
+    }
+
+    if (calc.water < 25) return null;
+    if (calc.kcal < S.kcalMin - 12 || calc.kcal > S.kcalMax + 12) return null;
+
+    const share = calc.baseKcal / calc.kcal;
+    if (share < 0.28 || share > 0.72) return null;
+
+    for (let pass = 0; pass < 3 && calc.avail < calc.need; pass++) {
+      const heavy = items
+        .filter((it) => it.id !== base.id && (ingMap[it.id].absorb || 1) > 2 && it.g > ingMap[it.id].min)
+        .sort((a, b) => ((ingMap[b.id].absorb || 1) * b.g) - ((ingMap[a.id].absorb || 1) * a.g));
+      if (!heavy.length) break;
+      const it = heavy[0];
+      it.g = ingMap[it.id].min;
+      calc = recalc(items, ingMap, base, S);
+    }
+    if (calc.avail < calc.need) return null;
+
+    if (calc.kcal < S.kcalMin + 3) {
+      const baseItem = items.find((i) => i.id === base.id);
+      const perG = base.kcal / 100;
+      const extra = Math.ceil((S.kcalMin + 3 - calc.kcal) / perG);
+      const newG = Math.min(base.max, baseItem.g + extra);
+      if (newG > baseItem.g) {
+        baseItem.g = newG;
+        calc = recalc(items, ingMap, base, S);
+      }
+    }
+
+    if (calc.water < 25) return null;
+    if (calc.avail < calc.need) return null;
+    if (calc.kcal < S.kcalMin - 2 || calc.kcal > S.kcalMax + 2) return null;
+
+    const T = totals(items, ingMap);
+    const taste = scoreTaste(items, ingMap, pairs);
+    const nut = scoreNutrition(items, ingMap, T.sum);
+    const tech = scoreTech(items, ingMap, calc, S);
+    const nov = scoreNovelty(items, ingMap, hist, date, S);
+
+    const w = S.we;
+    const confidence = Math.round(
+      taste.taste * w.taste + nut.nutrition * w.nutrition + tech.tech * w.tech + nov.novelty * w.novelty
+    );
+
+    const checks = {
+      kcal: calc.kcal >= S.kcalMin && calc.kcal <= S.kcalMax,
+      weight: calc.solid + calc.milk + calc.water <= S.weightCap + 0.5,
+      hydration: calc.avail >= calc.need,
+      pea: ((((items.find((i) => i.id === 'pea_protein') || {}).g) || 0) <= 20),
+      spirulina: !items.some((i) => i.id === 'spirulina' && S.brew === 'hot'),
+      brazil: items.filter((i) => i.id === 'brazil_nut').length <= 1,
+      baseRepeat: !(hist.adjacentBase[date] || []).includes(base.id),
+      coverage: Math.round(Math.min(...MICRO.map((k) => T.cov[k] != null ? T.cov[k] : 0)) * 100)
+    };
+
+    return {
+      date,
+      baseId: base.id,
+      baseName: base.name,
+      items: items.slice().sort((a, b) => {
+        const ca = (CAT_ORDER[(ingMap[a.id] || {}).cat] || 0) - (CAT_ORDER[(ingMap[b.id] || {}).cat] || 0);
+        return ca !== 0 ? ca : b.g - a.g;
+      }),
+      water: Math.round(calc.water),
+      milk: Math.round(calc.milk),
+      solid: Math.round(calc.solid),
+      totalWeight: Math.round(calc.solid + calc.milk + calc.water),
+      kcal: Math.round(calc.kcal),
+      totals: {
+        p: r1(T.sum.p || 0), f: r1(T.sum.f || 0), c: r1(T.sum.c || 0),
+        fiber: r1(T.sum.fiber || 0), mg: r0(T.sum.mg || 0), fe: r1(T.sum.fe || 0),
+        zn: r1(T.sum.zn || 0), se: r0(T.sum.se || 0), ca: r0(T.sum.ca || 0),
+        k: r0(T.sum.k || 0), b12: r1(T.sum.b12 || 0), ala: r1(T.sum.ala || 0),
+        satfat: r1(T.sum.satfat || 0), sugar: r1(T.sum.sugar || 0)
+      },
+      coverage: checks.coverage,
+      scores: { taste: taste.taste, nutrition: nut.nutrition, tech: tech.tech, novelty: nov.novelty },
+      confidence,
+      fired: [].concat(taste.fired, nut.fired, tech.fired, nov.fired),
+      checks,
+      profile: profileName(items, ingMap),
+      ratio: r1(calc.avail / calc.need)
+    };
+  }
+
+  function generateDay(ctx) {
+    const { settings: S, ingredients, date, rng } = ctx;
+    if (!ctx.ingMap) {
+      ctx.ingMap = {};
+      for (const i of ingredients) ctx.ingMap[i.id] = i;
+    }
+    const ok = (i) => i.avail && i.kcal != null && i.kcal > 0;
+    const hasRole = (i, r) => (i.roles || []).includes(r);
+
+    const bases = ingredients.filter((i) => hasRole(i, 'base') && ok(i));
+    const prots = ingredients.filter((i) => hasRole(i, 'protein') && ok(i));
+    const fats = ingredients.filter((i) => hasRole(i, 'fat') && ok(i));
+    const tops = ingredients.filter((i) => hasRole(i, 'topping') && ok(i));
+    const liqs = S.liquid ? ingredients.filter((i) => hasRole(i, 'liquid') && ok(i)) : [];
+
+    if (!bases.length) return { error: 'Нет ни одной основы с заполненным КБЖУ. Заполни калорийность хлопьев.' };
+    if (!prots.length) return { error: 'Нет белка с заполненным КБЖУ (протеин).' };
+    if (fats.length < 1) return { error: 'Нет жиров/суперфудов с КБЖУ.' };
+    if (tops.length < 1) return { error: 'Нет топпингов с КБЖУ.' };
+
+    const adj = ctx.hist.adjacentBase[date] || [];
+    const usedBases = ctx.usedBases || new Set();
+    let pool = bases;
+    if (!ctx.allowRepeat && usedBases.size < bases.length) {
+      pool = bases.filter((b) => !usedBases.has(b.id));
+    }
+    if (!pool.length) pool = bases;
+
+    const fatSets = combos(fats, 1, Math.min(S.maxFats, fats.length));
+    const topSets = combos(tops, 1, Math.min(S.maxTops, tops.length));
+    const liqOpts = liqs.length ? liqs.concat([null]) : [null];
+    const cands = [];
+
+    for (const base of pool) {
+      if (adj.includes(base.id)) continue;
+      for (const prot of prots) {
+        for (const fset of fatSets) {
+          if (fset.some((f) => f.id === base.id)) continue;
+          for (const tset of topSets) {
+            for (const liq of liqOpts) {
+              const r = tryBuild(base, prot, fset, tset, liq, ctx);
+              if (r) cands.push(r);
+            }
+          }
+        }
+      }
+    }
+
+    if (!cands.length) return { error: 'Не удалось собрать ни одного рецепта в заданных рамках. Проверь коридор ккал и лимит веса.' };
+
+    cands.sort((a, b) => b.confidence - a.confidence);
+    const floor = S.minConfidence || 0;
+    const pass = cands.filter((c) => c.confidence >= floor);
+    const poolAll = pass.length ? pass : cands;
+    const lowConf = pass.length ? false : true;
+
+    const top = poolAll.slice(0, 40);
+    const best = top[0].confidence;
+    const weights = top.map((c) => Math.exp((c.confidence - best) / 7));
+    let sum = weights.reduce((a, b) => a + b, 0);
+    let pick = rng() * sum;
+    let chosen = top[0];
+    for (let i = 0; i < top.length; i++) {
+      pick -= weights[i];
+      if (pick <= 0) { chosen = top[i]; break; }
+    }
+
+    chosen.candidates = cands.length;
+    chosen.passedFloor = poolAll.length;
+    if (lowConf) chosen.lowConfidence = true;
+    return { recipe: chosen };
+  }
+
+  function generate(opts) {
+    const { settings, ingredients, pairs, history, startDate, days, seed } = opts;
+    const rng = mulberry32(seed >>> 0);
+    const dates = [];
+    for (let i = 0; i < days; i++) dates.push(addDays(startDate, i));
+
+    const base = buildIndex(history.filter((r) => !dates.includes(r.date)));
+    const hist = {
+      lastUse: Object.assign({}, base.lastUse),
+      adjacentBase: Object.assign({}, base.adjacentBase)
+    };
+
+    const ingMap = {};
+    for (const i of ingredients) ingMap[i.id] = i;
+
+    const recipes = [];
+    const usedBases = new Set();
+
+    for (const date of dates) {
+      const ctx = { settings, ingredients, ingMap, pairs, hist, date, rng, usedBases };
+      let res = generateDay(ctx);
+      if (res.error) {
+        ctx.allowRepeat = true;
+        res = generateDay(ctx);
+      }
+      if (res.error) return { ok: false, error: res.error, recipes };
+
+      recipes.push(res.recipe);
+      usedBases.add(res.recipe.baseId);
+
+      for (const it of res.recipe.items) hist.lastUse[it.id] = date;
+      const next = addDays(date, 1);
+      if (!hist.adjacentBase[next]) hist.adjacentBase[next] = [];
+      hist.adjacentBase[next].push(res.recipe.baseId);
+    }
+
+    return { ok: true, recipes, seed };
+  }
+
+  return { generate, generateDay, totals, buildIndex, addDays, daysBetween, mulberry32, scoreTaste, scoreNutrition, scoreTech, scoreNovelty, pairKey };
+})();
+</script>
+
+<script>
+const App = (function () {
+  let S = null;
+  let screen = 'gen';
+  let ingMapCache = null;
+
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.prototype.slice.call(document.querySelectorAll(sel));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  const WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+  const CAT_NAMES = { base: 'Основы', protein: 'Белки', fat: 'Жиры / суперфуды', topping: 'Топпинги', liquid: 'Жидкие основы' };
+  const MICRO_VIEW = [
+    ['mg', 'Магний', 'мг', 420, 0], ['fe', 'Железо', 'мг', 10, 1], ['zn', 'Цинк', 'мг', 12, 1],
+    ['se', 'Селен', 'мкг', 70, 0], ['ca', 'Кальций', 'мг', 1000, 0], ['k', 'Калий', 'мг', 3500, 0],
+    ['fiber', 'Клетчатка', 'г', 20, 1], ['ala', 'Омега-3 ALA', 'г', 1.6, 1], ['b12', 'B12', 'мкг', 3, 1]
+  ];
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function fmtDate(iso) { const p = iso.split('-'); return p[2] + '.' + p[1]; }
+  function weekday(iso) { return WD[new Date(iso + 'T00:00:00').getDay()]; }
+  function todayISO() { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function tomorrowISO() { const d = new Date(); d.setDate(d.getDate() + 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+
+  function num(v) {
+    if (v == null) return null;
+    const s = String(v).trim().replace(',', '.');
+    if (s === '') return null;
+    const n = Number(s);
+    return isFinite(n) ? n : null;
+  }
+
+  function nf(v, d) {
+    if (v == null || !isFinite(v)) return '—';
+    const p = Math.pow(10, d == null ? 1 : d);
+    const r = Math.round(v * p) / p;
+    return String(r).replace('.', ',');
+  }
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function defaultState() {
+    return {
+      version: DATA_VERSION,
+      settings: clone(SETTINGS_DEFAULT),
+      ingredients: clone(ING_DEFAULTS),
+      pairs: Object.assign({}, TASTE_PAIRS),
+      history: [],
+      seed: (Math.random() * 1e9) >>> 0,
+      lastDates: [],
+      ui: { days: 5, start: tomorrowISO() },
+      lastBackup: null
+    };
+  }
+
+  function normalizeState(st) {
+    const d = defaultState();
+    if (!st || typeof st !== 'object') return d;
+
+    st.settings = Object.assign(clone(SETTINGS_DEFAULT), st.settings || {});
+    st.settings.cooldown = Object.assign(clone(SETTINGS_DEFAULT.cooldown), (st.settings || {}).cooldown || {});
+    st.settings.we = Object.assign(clone(SETTINGS_DEFAULT.we), (st.settings || {}).we || {});
+
+    st.ingredients = Array.isArray(st.ingredients) && st.ingredients.length ? st.ingredients : d.ingredients;
+    st.ingredients = st.ingredients.map((i) => {
+      if (!i.roles || !i.roles.length) i.roles = [i.cat || 'base'];
+      return i;
+    });
+
+    const rawPairs = Object.assign({}, TASTE_PAIRS, st.pairs || {});
+    const normPairs = {};
+    for (const k of Object.keys(rawPairs)) {
+      const parts = k.split('|');
+      const key = parts.length === 2 ? (parts[0] < parts[1] ? parts[0] + '|' + parts[1] : parts[1] + '|' + parts[0]) : k;
+      normPairs[key] = rawPairs[k];
+    }
+    st.pairs = normPairs;
+
+    st.history = Array.isArray(st.history) ? st.history : [];
+    st.lastDates = Array.isArray(st.lastDates) ? st.lastDates : [];
+    st.ui = Object.assign({ days: 5, start: tomorrowISO() }, st.ui || {});
+    if (!st.seed) st.seed = d.seed;
+
+    const have = new Set(st.ingredients.map((i) => i.id));
+    for (const base of ING_DEFAULTS) {
+      if (!have.has(base.id)) st.ingredients.push(clone(base));
+    }
+
+    // Двусторонняя привязка замен для уже сохранённых данных: если в карточке A
+    // указана замена B, добавляем обратную ссылку A в карточку B (продукты взаимозаменяемы).
+    const subsById = new Map(st.ingredients.map((i) => [i.id, i]));
+    for (const i of st.ingredients) {
+      for (const s of (i.subs || [])) {
+        const other = subsById.get(s);
+        if (!other || other.id === i.id) continue;
+        other.subs = other.subs || [];
+        if (!other.subs.includes(i.id)) other.subs.push(i.id);
+      }
+    }
+    return st;
+  }
+
+  let saveTimer = null;
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { Store.set(S); }, 250);
+  }
+
+  function ingMap() {
+    if (!ingMapCache) {
+      ingMapCache = {};
+      for (const i of S.ingredients) ingMapCache[i.id] = i;
+    }
+    return ingMapCache;
+  }
+
+  let toastEl = null;
+  function toast(text) {
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.className = 'toast';
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = text;
+    toastEl.classList.add('on');
+    clearTimeout(toastEl._t);
+    toastEl._t = setTimeout(() => toastEl.classList.remove('on'), 1800);
+  }
+
+  function renderGen() {
+    const st = S.settings;
+    const ui = S.ui;
+    let html = `<div class="panel">
+      <div class="row2">
+        <label class="field">Дней<input id="g-days" type="number" min="1" max="14" value="${ui.days}"></label>
+        <label class="field">Первый завтрак<input id="g-date" type="date" value="${ui.start}"></label>
+      </div>
+      <div class="row2">
+        <label class="field">Ккал от<input id="g-kmin" type="number" value="${st.kcalMin}"></label>
+        <label class="field">до<input id="g-kmax" type="number" value="${st.kcalMax}"></label>
+      </div>
+      <div class="row2">
+        <label class="field">Лимит веса, г<input id="g-cap" type="number" value="${st.weightCap}"></label>
+        <label class="field">Режим
+          <select id="g-brew">
+            <option value="hot"${st.brew === 'hot' ? ' selected' : ''}>Кипяток 90 °C</option>
+            <option value="soak"${st.brew === 'soak' ? ' selected' : ''}>Замачивание вечером</option>
+          </select>
+        </label>
+      </div>
+      <label class="chk"><input type="checkbox" id="g-liquid"${st.liquid ? ' checked' : ''}> Добавлять жидкую основу (молоко)</label>
+      <button class="primary" data-act="generate">Сгенерировать</button>
+      <div id="gen-msg"></div>
+    </div>`;
+
+    const baseList = S.ingredients.filter((i) => (i.roles || []).includes('base'));
+    const baseReady = baseList.filter((i) => i.kcal != null);
+    if (baseList.some((b) => b.kcal == null) && baseReady.length === 1) {
+      html += `<div class="panel" style="border-color:var(--warn)">
+        <div class="msg" style="margin-top:0">Основа с КБЖУ одна — «${esc(baseReady[0].name)}». Все дни будут на ней, потому что других основ движок не видит.</div>
+        <button class="ghost" data-act="goto-bases" style="margin-top:8px;width:100%;color:var(--accent);border-color:var(--accent)">Заполнить другие основы</button>
+      </div>`;
+    }
+
+    const dates = (S.lastDates || []).slice().sort();
+    if (dates.length) {
+      html += `<div class="tag-note">Последняя генерация · ${dates.length} дн. · уверенность считается по вкусу, питанию, технологии и новизне</div>`;
+      for (const d of dates) {
+        const r = S.history.find((h) => h.date === d);
+        if (r) html += cardHTML(r);
+      }
+    } else {
+      html += `<div class="panel"><div class="tag-note">Пока ничего не сгенерировано. Заполни калорийность хлопьев и протеина в каталоге — без них генератор не сможет подобрать граммы.</div></div>`;
+    }
+    $('#screen-gen').innerHTML = html;
+  }
+
+  function badgeClass(c) {
+    if (c >= 80) return 'good';
+    if (c >= 65) return 'mid';
+    return 'low';
+  }
+
+  function cardHTML(r) {
+    const im = ingMap();
+    const st = S.settings;
+    const ch = r.checks || {};
+    const p1 = r.items.filter((it) => (im[it.id] || {}).thermo !== 'cold');
+    const p2 = r.items.filter((it) => (im[it.id] || {}).thermo === 'cold');
+    const p1Title = st.brew === 'hot' ? 'Пакет 1 · залить 90 °C' : 'Пакет 1 · вечером залить и в холодильник';
+    const p2Title = st.brew === 'hot' ? 'Пакет 2 · добавить после остывания (~60 °C)' : 'Пакет 2 · добавить утром';
+
+    const row = (it) => {
+      const i = im[it.id] || { name: it.id, kcal: 0, p: 0, f: 0, c: 0 };
+      const k = it.g / 100;
+      return `<tr>
+        <td>${esc(i.name)}</td>
+        <td>${it.g}</td>
+        <td>${Math.round((i.kcal || 0) * k)}</td>
+        <td>${nf((i.p || 0) * k, 1)}</td>
+        <td>${nf((i.f || 0) * k, 1)}</td>
+        <td>${nf((i.c || 0) * k, 1)}</td>
+      </tr>`;
+    };
+
+    const micro = MICRO_VIEW.map(([key, label, unit, norm, dec]) => {
+      const v = r.totals[key];
+      if (v == null || v === 0) return '';
+      const pct = Math.round(v / norm * 100);
+      return `<div><b>${label}: ${nf(v, dec)} ${unit}</b>${pct} % суточной нормы</div>`;
+    }).filter(Boolean).join('');
+
+    const fired = (r.fired || []).map((f) => {
+      const cls = f.d > 0 ? 'plus' : f.d < 0 ? 'minus' : 'zero';
+      const sign = f.d > 0 ? '+' + f.d : (f.d < 0 ? String(f.d) : '·');
+      return `<li><span class="${cls}">${sign}</span> ${esc(f.t).replace(/(\d)\.(\d)/g, '$1,$2')}</li>`;
+    }).join('');
+
+    const check = (ok, label, detail) => `<tr><td>${esc(label)}</td><td>${ok ? '✅' : '⚠️'}</td><td>${esc(detail || '')}</td></tr>`;
+    const s = r.scores;
+
+    return `<article class="card">
+      <header>
+        <div class="date">${weekday(r.date)}, ${fmtDate(r.date)}</div>
+        <h2>${esc(r.baseName)} · ${esc(r.profile)}</h2>
+        <div class="badge ${badgeClass(r.confidence)}">${r.confidence} %</div>
+      </header>
+      <div class="chips">
+        <span class="chip">вкус <b>${s.taste}</b></span>
+        <span class="chip">питание <b>${s.nutrition}</b></span>
+        <span class="chip">техника <b>${s.tech}</b></span>
+        <span class="chip">новизна <b>${s.novelty}</b></span>
+      </div>
+      ${r.lowConfidence ? '<div class="msg">Ни один вариант не дотянул до порога уверенности — показан лучший из возможных. Ослабь cooldown в «Правилах» или добавь продукты.</div>' : ''}
+      <div class="meta">${r.kcal} ккал · ${r.totalWeight} г всего (сухих ${r.solid}${r.milk ? ' + молоко ' + r.milk : ''} + вода ${r.water} г) · гидратация ${nf(r.ratio, 2)}×${r.candidates ? ' · выбрано из ' + r.candidates + ' вариантов' : ''}</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Ингредиент</th><th>г</th><th>ккал</th><th>Б</th><th>Ж</th><th>У</th></tr></thead>
+          <tbody>
+            ${r.items.map(row).join('')}
+            <tr class="total"><td>Итого сухих</td><td>${r.solid + r.milk}</td><td>${r.kcal}</td><td>${nf(r.totals.p, 1)}</td><td>${nf(r.totals.f, 1)}</td><td>${nf(r.totals.c, 1)}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="packets">
+        <div class="packet">
+          <h4>${p1Title}</h4>
+          <ul>${p1.map((it) => `<li>${esc((im[it.id] || {}).name || it.id)} — ${it.g} г${(im[it.id] || {}).heat === 'sensitive' ? ' <span class="hint">(омега-3, лучше после остывания)</span>' : ''}</li>`).join('') || '<li class="hint">пусто</li>'}</ul>
+          <div class="hint">${st.brew === 'hot' ? 'Залить кипятком 90 °C и оставить на 5–10 мин (рожь/ячмень — 10).' : 'Залить холодной водой/молоком и убрать в холодильник на ночь.'}</div>
+        </div>
+        <div class="packet">
+          <h4>${p2Title}</h4>
+          <ul>${p2.map((it) => `<li>${esc((im[it.id] || {}).name || it.id)} — ${it.g} г</li>`).join('') || '<li class="hint">не требуется</li>'}</ul>
+          <div class="hint">Протеин и спирулина не терпят кипяток — только после остывания.</div>
+        </div>
+      </div>
+      <details>
+        <summary>Полезные вещества (покрытие данных ${r.coverage} %)</summary>
+        <div class="micro">${micro || '<div>Нет данных по микронутриентам</div>'}</div>
+      </details>
+      <details>
+        <summary>Правила и проверки</summary>
+        <ul class="fired">${fired || '<li class="zero">ни одно правило не сработало</li>'}</ul>
+        <div class="table-wrap" style="margin-top:10px">
+          <table>
+            <tbody>
+              ${check(ch.kcal, 'Калораж в коридоре', r.kcal + ' ккал')}
+              ${check(ch.weight, 'Вес ≤ лимита', r.totalWeight + ' г')}
+              ${check(ch.hydration, 'Гидратация', 'запас ' + nf(r.ratio, 2) + '×')}
+              ${check(ch.pea, 'Гороховый протеин ≤ 20 г', '')}
+              ${check(ch.spirulina, 'Спирулина не в кипятке', '')}
+              ${check(ch.brazil, 'Бразильский орех ≤ 1 шт', '')}
+              ${check(ch.baseRepeat, 'Основа не как у соседнего дня', '')}
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <details>
+        <summary>Замены продуктов</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Ингредиент</th><th>Можно заменить на</th></tr></thead>
+            <tbody>
+              ${r.items.map((it) => {
+                const ing = im[it.id] || {};
+                const subs = (ing.subs || []).map((s) => (im[s] ? im[s].name : s));
+                return `<tr><td>${esc(ing.name || it.id)}</td><td>${subs.length ? esc(subs.join(', ')) : '—'}</td></tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="tag-note">Замены задаются вручную в карточке продукта. КБЖУ после замены не пересчитывается автоматически — спроси ИИ.</div>
+      </details>
+      <div class="dlg-foot" style="margin-top:10px">
+        <button class="ghost" data-act="ai-prompt" data-date="${r.date}">Промпт для ИИ</button>
+        <button class="ghost" data-act="regen" data-date="${r.date}">Перегенерировать</button>
+        <button class="ghost danger" data-act="del-recipe" data-date="${r.date}">Удалить</button>
+      </div>
+    </article>`;
+  }
+
+  function buildPrompt(r) {
+    const im = ingMap();
+    const st = S.settings;
+    const lines = [];
+    lines.push('Ты помогаешь подобрать РЕАЛЬНЫЕ, а не гипотетические замены для завтрака. Считай КБЖУ, микроэлементы и коэффициент гидратации (водопоглощения) каждого ингредиента сам, по справочникам USDA.');
+    lines.push('');
+    lines.push('Профиль: мужчина, 35 лет, 72.5 кг, 175 см. Активность: низкая физическая, высокая умственная. Долечивает НЭРБ (рефлюкс) — кислое и раздражающее под запретом, холодное нельзя, спирулина термически недопустима.');
+    lines.push('Ограничения порции: ' + st.kcalMin + '–' + st.kcalMax + ' ккал, общий вес с жидкостью ≤ ' + st.weightCap + ' г, заливка 90 °C на 5–10 мин (без варки).');
+    lines.push('Нормы в сутки (МР 2.3.1.0253-21): белок ' + RDA.protein + ' г, магний ' + RDA.mg + ' мг, железо ' + RDA.fe + ' мг, цинк ' + RDA.zn + ' мг, селен ' + RDA.se + ' мкг, B12 ' + RDA.b12 + ' мкг, клетчатка ' + RDA.fiber + ' г, кальций ' + RDA.ca + ' мг, калий ' + RDA.k + ' мг. Ориентиры для порции: насыщенные жиры ≤ 10 г, сахар из сухофруктов и подсластителей ≤ 15 г.');
+    lines.push('');
+    lines.push('Рецепт на ' + r.date + ' — ' + r.baseName + ' (' + r.profile + '), ' + r.kcal + ' ккал:');
+    for (const it of r.items) {
+      const ing = im[it.id] || {};
+      const subs = (ing.subs || []).map((s) => (im[s] ? im[s].name : s));
+      lines.push('- ' + (ing.name || it.id) + ' — ' + it.g + ' г' + (subs.length ? ' (запланированные замены: ' + subs.join(', ') + ')' : '') + (ing.absorb != null ? ', гидратация ~' + ing.absorb + ' г воды на 1 г' : ''));
+    }
+    lines.push('- Вода — ' + r.water + ' г' + (r.milk ? ', молоко — ' + r.milk + ' г' : ''));
+    lines.push('');
+    lines.push('Итого: ' + r.kcal + ' ккал, белки ' + r.totals.p + ' г, жиры ' + r.totals.f + ' г, углеводы ' + r.totals.c + ' г, клетчатка ' + r.totals.fiber + ' г, магний ' + r.totals.mg + ' мг, железо ' + r.totals.fe + ' мг, цинк ' + r.totals.zn + ' мг, селен ' + r.totals.se + ' мкг, B12 ' + r.totals.b12 + ' мкг, омега-3 ALA ' + r.totals.ala + ' г, насыщенные жиры ' + r.totals.satfat + ' г, сахар ' + r.totals.sugar + ' г, кальций ' + r.totals.ca + ' мг, калий ' + r.totals.k + ' мг, гидратация (водопоглощение) ' + r.ratio + '×.');
+    lines.push('');
+    lines.push('Доступно в наличии СЕЙЧАС (по категориям, с КБЖУ на 100 г) — заменять можно ТОЛЬКО на эти продукты:');
+    for (const cat of Object.keys(CAT_NAMES)) {
+      const avail = S.ingredients.filter((i) => i.cat === cat && i.avail);
+      if (!avail.length) continue;
+      const items = avail.map((i) => i.name + ' (' + (i.kcal != null ? i.kcal + ' ккал, гидратация ~' + (i.absorb != null ? i.absorb : 1) + ' г/г' : 'КБЖУ не заполнено') + ')').join('; ');
+      lines.push('− ' + CAT_NAMES[cat] + ': ' + items);
+    }
+    lines.push('');
+    lines.push('Задача:');
+    lines.push('1. Для каждого ингредиента рецепта подбери 1–2 реальные замены ИСКЛЮЧИТЕЛЬНО из списка «Доступно в наличии» и той же категории (каша меняется на кашу, протеин на протеин, топпинг на топпинг, жидкость на жидкость). В первую очередь используй запланированные замены, если они есть в наличии. Укажи граммы и скажи, как изменится КБЖУ.');
+    lines.push('2. Для каждого заменённого ингредиента пересчитай и укажи его коэффициент гидратации (водопоглощение, г воды на 1 г) по справочнику USDA, а также насыщенные жиры, сахар, кальций и калий — эти значения движок использует как маркеры. По гидратации сверь, что при сохранении общего веса ≤ ' + st.weightCap + ' г воды хватит (порция не станет «супом» или «сухариком»).');
+    lines.push('3. Проверь, что после замены порция остаётся в ' + st.kcalMin + '–' + st.kcalMax + ' ккал и ≤ ' + st.weightCap + ' г с жидкостью.');
+    lines.push('4. Не предлагай холодные блюда, кислые продукты при НЭРБ и спирулину в кипяток.');
+    lines.push('5. Не предлагай продукты, которых нет в списке «Доступно в наличии». Если подходящей замены в наличии нет — так и напиши.');
+    lines.push('6. Ответь таблицей: продукт → замена → граммы → дельта ккал/Б/Ж/У → гидратация нового ингредиента (г/г).');
+    return lines.join('\n');
+  }
+
+  function openPrompt(r) {
+    const text = buildPrompt(r);
+    const dlg = $('#dlg');
+    dlg.innerHTML = `<div class="dlg-body">
+      <div class="dlg-head">
+        <h3>Промпт для ИИ</h3>
+        <button class="ghost" id="dlg-close">✕</button>
+      </div>
+      <div class="tag-note">Скопируй текст и вставь в чат. Замены берутся из карточек продуктов.</div>
+      <label class="field"><textarea id="ai-text" style="min-height:260px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px">${esc(text)}</textarea></label>
+      <div class="dlg-foot">
+        <button class="primary" id="ai-copy">Скопировать</button>
+      </div>
+    </div>`;
+
+    const close = () => { try { dlg.close(); } catch (e) { dlg.removeAttribute('open'); } };
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+    $('#dlg-close').onclick = close;
+
+    const ta = $('#ai-text');
+    $('#ai-copy').onclick = async () => {
+      ta.focus();
+      ta.select();
+      let ok = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        }
+      } catch (e) { ok = false; }
+      if (!ok) {
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      }
+      toast(ok ? 'Скопировано' : 'Выдели текст и скопируй вручную');
+    };
+  }
+
+  function renderCat() {
+    const groups = {};
+    for (const i of S.ingredients) (groups[i.cat] = groups[i.cat] || []).push(i);
+
+    let html = `<div class="panel">
+      <div class="tag-note" style="margin:0 0 8px">Заполняй КБЖУ с упаковки. Справочные значения — это подсказка, а не факт: для хлопьев там прокси-данные.</div>
+      <button class="primary" data-act="add-ing">Добавить ингредиент</button>
+    </div>`;
+
+    const lastUse = {}, countUse = {};
+    const today = todayISO();
+    for (const r of (S.history || [])) {
+      for (const it of (r.items || [])) {
+        countUse[it.id] = (countUse[it.id] || 0) + 1;
+        if (!lastUse[it.id] || r.date > lastUse[it.id]) lastUse[it.id] = r.date;
+      }
+    }
+
+    const usage = (id) => {
+      const n = countUse[id] || 0;
+      if (!n) return '';
+      const back = Engine.daysBetween(lastUse[id], today);
+      const when = back < 0 ? 'в плане на ' + fmtDate(lastUse[id])
+        : back === 0 ? 'сегодня'
+        : back === 1 ? 'вчера'
+        : back + ' дн. назад';
+      return ' · <span title="сколько раз попадал в рецепты и когда последний раз">' + n + '× в рецептах, ' + when + '</span>';
+    };
+
+    for (const cat of ['base', 'protein', 'fat', 'topping', 'liquid']) {
+      const list = (groups[cat] || []).slice().sort((a, b) => a.name.localeCompare(b.name));
+      if (!list.length) continue;
+      const ready = list.filter((i) => i.kcal != null).length;
+      html += `<div class="panel">
+        <div class="tag-note" style="margin:0 0 4px"><b>${CAT_NAMES[cat]}</b> · ${list.length} шт., с КБЖУ ${ready}</div>
+        ${list.map((i) => `
+          <div class="catalog-row">
+            <span class="dot ${i.avail ? '' : 'off'}" data-act="toggle-avail" data-id="${i.id}" title="В наличии / нет"></span>
+            <div class="name" data-act="edit-ing" data-id="${i.id}">
+              ${esc(i.name)}
+              <small>${i.kcal != null ? (nf(i.kcal, 0) + ' ккал · Б ' + nf(i.p, 1) + ' / Ж ' + nf(i.f, 1) + ' / У ' + nf(i.c, 1) + ' на 100 г') : 'КБЖУ не заполнено'}${i.note ? ' · ' + esc(i.note) : ''}${usage(i.id)}</small>
+            </div>
+            <button class="ghost" data-act="edit-ing" data-id="${i.id}">✎</button>
+          </div>`).join('')}
+      </div>`;
+    }
+
+    $('#screen-cat').innerHTML = html;
+  }
+
+  const NUM_FIELDS = [
+    ['kcal', 'ккал / 100 г'], ['p', 'белки, г'], ['f', 'жиры, г'], ['c', 'углеводы, г'],
+    ['fiber', 'клетчатка, г'], ['sugar', 'сахар, г'], ['satfat', 'насыщ. жиры, г'],
+    ['mg', 'магний, мг'], ['fe', 'железо, мг'], ['zn', 'цинк, мг'], ['se', 'селен, мкг'],
+    ['ca', 'кальций, мг'], ['k', 'калий, мг'], ['b12', 'B12, мкг'], ['ala', 'омега-3 ALA, г']
+  ];
+
+  function openIngDialog(id) {
+    const existing = id ? S.ingredients.find((i) => i.id === id) : null;
+    const ing = existing ? clone(existing) : {
+      id: 'ing_' + Date.now().toString(36), name: '', cat: 'base', roles: ['base'],
+      kcal: null, p: null, f: null, c: null, absorb: 2, heat: 'ok', thermo: 'hot',
+      min: 20, max: 60, def: 40, tags: [], subs: [], avail: true, note: '', src: 'manual', usda: null
+    };
+
+    const dlg = $('#dlg');
+    dlg.innerHTML = `<div class="dlg-body">
+      <div class="dlg-head">
+        <h3>${existing ? 'Ингредиент' : 'Новый ингредиент'}</h3>
+        <button class="ghost" id="dlg-close">✕</button>
+      </div>
+      <label class="field">Название<input id="f-name" value="${esc(ing.name)}"></label>
+      <div class="row2" style="margin-top:8px">
+        <label class="field">Категория
+          <select id="f-cat">
+            ${Object.keys(CAT_NAMES).map((k) => `<option value="${k}"${ing.cat === k ? ' selected' : ''}>${CAT_NAMES[k]}</option>`).join('')}
+          </select>
+        </label>
+        <label class="field">Плотность (г воды на 1 г)
+          <input id="f-absorb" type="number" step="0.1" value="${ing.absorb == null ? 1 : ing.absorb}">
+        </label>
+      </div>
+      <div class="tag-note">Роль в рецепте (можно несколько):</div>
+      <div class="grid-fields">
+        ${['base', 'protein', 'fat', 'topping', 'liquid'].map((r) => `
+          <label class="chk" style="margin:0">
+            <input type="checkbox" data-role="${r}"${(ing.roles || []).includes(r) ? ' checked' : ''}> ${CAT_NAMES[r]}
+          </label>`).join('')}
+      </div>
+      <div class="tag-note">КБЖУ и микро на 100 г. Пустое поле = данных нет.</div>
+      <div class="grid-fields">
+        ${NUM_FIELDS.map(([k, label]) => `<label class="field">${label}<input id="f-${k}" type="number" step="0.01" value="${ing[k] == null ? '' : ing[k]}"></label>`).join('')}
+      </div>
+      <div class="row2" style="margin-top:8px">
+        <label class="field">Мин. грамм<input id="f-min" type="number" value="${ing.min == null ? 1 : ing.min}"></label>
+        <label class="field">Макс. грамм<input id="f-max" type="number" value="${ing.max == null ? 100 : ing.max}"></label>
+      </div>
+      <div class="row2">
+        <label class="field">Обычный вес, г<input id="f-def" type="number" value="${ing.def == null ? 10 : ing.def}"></label>
+        <label class="field">Термообработка
+          <select id="f-heat">
+            <option value="ok"${ing.heat === 'ok' ? ' selected' : ''}>можно в кипяток</option>
+            <option value="sensitive"${ing.heat === 'sensitive' ? ' selected' : ''}>можно, но омега-3 окислится</option>
+            <option value="cold"${ing.heat === 'cold' ? ' selected' : ''}>только после остывания</option>
+          </select>
+        </label>
+      </div>
+      <label class="field">Вкусовые теги (через запятую)<input id="f-tags" value="${esc((ing.tags || []).join(', '))}"></label>
+      <label class="field" style="margin-top:8px">Замены — на что можно поменять этот продукт
+        <select id="f-subs" multiple size="5">
+          ${S.ingredients.filter((x) => x.id !== ing.id).sort((a, b) => a.name.localeCompare(b.name))
+            .map((x) => `<option value="${x.id}"${(ing.subs || []).includes(x.id) ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}
+        </select>
+      </label>
+      <div class="tag-note">Выбор вручную, не по КБЖУ. Замены видны в карточке рецепта и уходят в промпт для ИИ.</div>
+      <label class="field" style="margin-top:8px">Заметка<textarea id="f-note">${esc(ing.note)}</textarea></label>
+      <label class="chk"><input type="checkbox" id="f-avail"${ing.avail ? ' checked' : ''}> В наличии</label>
+      <div class="dlg-foot" style="margin-top:14px;padding-top:10px;border-top:1px solid var(--line)">
+        <button class="ghost" id="dlg-ai-json">Промпт для ИИ (КБЖУ)</button>
+        <button class="ghost" id="dlg-paste-json">Вставить из JSON</button>
+      </div>
+      <div id="json-wrap" style="display:none">
+        <div class="tag-note" style="margin-top:10px">Вставь JSON, который вернул ИИ, и нажми «Применить данные». Поля карточки заполнятся автоматически: числа — на 100 г, пустые = нет данных.</div>
+        <label class="field">JSON от ИИ<textarea id="f-json" style="min-height:150px;font-family:ui-monospace,Consolas,monospace;font-size:12px" placeholder='{"kcal":343,"p":13.2,"f":3.4,"c":71.5,"fiber":10,...}'></textarea></label>
+        <div class="dlg-foot">
+          <button class="ghost" id="json-cancel">Отмена</button>
+          <button class="primary" id="json-apply">Применить данные</button>
+        </div>
+        <div id="json-msg"></div>
+      </div>
+      <div class="dlg-foot">
+        ${ing.usda ? '<button class="ghost" id="dlg-usda">Справочные значения</button>' : ''}
+        ${existing ? '<button class="ghost danger" id="dlg-del">Удалить</button>' : ''}
+        <button class="primary" id="dlg-save">Сохранить</button>
+      </div>
+      ${ing.usda ? `<div class="tag-note">${esc(ing.usda.note || '')}</div>` : ''}
+    </div>`;
+
+    const close = () => { try { dlg.close(); } catch (e) { dlg.removeAttribute('open'); } };
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+    $('#dlg-close').onclick = close;
+
+    const curName = () => ($('#f-name').value.trim()) || (ing.name || 'продукт');
+
+    // Кнопка: промпт для ИИ на КБЖУ и микроэлементы конкретного продукта
+    $('#dlg-ai-json').onclick = async () => {
+      const name = curName();
+      const text = [
+        'Ты — нутрициолог. Определи пищевую ценность (КБЖУ) и микроэлементы продукта «' + name + '»',
+        'на 100 г ТОЛЬКО по российским справочникам и данным с упаковки российских производителей',
+        '(«Увелка», «Мистраль», «Ясно солнышко», «Nordic» и др.).',
+        '',
+        'ВАЖНО: используй исключительно российские источники: МР 2.3.1.0253-21, справочники',
+        'химического состава (Скурихин/Тутельян), таблицы калорийности Роскачества и профильных',
+        'российских диетологических сайтов. НЕ используй американские/зарубежные базы данных калорийности',
+        '(USDA и западные аналоги) — американские и российские справочники часто расходятся, нам нужны российские нормы.',
+        '',
+        'Приоритет источников (по убыванию):',
+        '1. Данные с этикетки конкретной упаковки/бренда производителя (если бренд указан ниже).',
+        '2. Официальные российские справочники: МР 2.3.1.0253-21 «Нормы физиологических потребностей…»,',
+        'справочники химического состава (Скурихин/Тутельян), таблицы Роскачества, российские диетологические сайты.',
+        '3. Как прокси — данные по сырой гречневой крупе (ядрица) из российских таблиц,',
+        'если по самим хлопьям детальных данных нет (с пометкой в "note").',
+        '',
+        'Что именно ищи про этот продукт и как сопоставить с полями JSON (всё на 100 г продукта):',
+        '- kcal — калорийность, ккал (энергетическая ценность).',
+        '- p — белки, в граммах; f — жиры, в граммах; c — углеводы, в граммах.',
+        '- fiber — пищевые волокна (клетчатка), в граммах.',
+        '- sugar — сахара (в т.ч. из сухофруктов/подсластителей), в граммах.',
+        '- satfat — насыщенные жирные кислоты, в граммах.',
+        '- mg — магний, в мг; fe — железо, в мг; zn — цинк, в мг; se — селен, в мкг;',
+        '  ca — кальций, в мг; k — калий, в мг.',
+        '- b12 — витамин B12, в мкг (для растительных источников обычно 0).',
+        '- ala — омега-3 альфа-линоленовая кислота, в граммах.',
+        '- absorb — гидратация (водопоглощение): сколько граммов воды впитывает 1 г сухого продукта',
+        '  при заваривании. Это НЕ пишут на упаковке — оцени по типу продукта: хлопья/крупы ~2–3 г/г,',
+        '  семена чиа ~9 г/г, лён ~3,5 г/г, крахмалистые сухофрукты ~1,5 г/г, семечки/орехи ~1 г/г.',
+        '',
+        'Верни ТОЛЬКО валидный JSON без пояснений и обрамления markdown, в строго такой форме:',
+        '{"kcal":343,"p":10,"f":2.5,"c":70,"fiber":3.9,"sugar":0.9,"satfat":0.3,"mg":200,"fe":3,"zn":2,"se":6,"ca":20,"k":460,"b12":0,"ala":0,"absorb":2}',
+        '',
+        'Правила:',
+        '- Единицы измерения: kcal — ккал; p, f, c, fiber, sugar, satfat, ala, absorb — граммы',
+        '  (absorb — г воды на 1 г продукта); mg, fe, zn, ca, k — мг; se, b12 — мкг.',
+        '- Если данных по конкретному показателю нет — поставь 0 или исключи ключ.',
+        '- Не выдумывай: если точного значения не находишь, возьми ближайший российский прокси',
+        '  и добавь в "note" пометку о допущении.',
+        '- Если укажешь бренд/упаковку ниже, приоритет отдавай данным с этикетки.'
+      ].join('\n');
+      let ok = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); ok = true; }
+      } catch (e) { ok = false; }
+      if (!ok) {
+        try { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e) { ok = false; }
+      }
+      toast(ok ? 'Промпт скопирован — вставь ИИ' : 'Не удалось скопировать');
+    };
+
+    // Кнопка: показать блок для вставки JSON
+    $('#dlg-paste-json').onclick = () => {
+      $('#json-wrap').style.display = 'block';
+      $('#json-wrap').scrollIntoView({ block: 'nearest' });
+    };
+    $('#json-cancel').onclick = () => { $('#json-wrap').style.display = 'none'; $('#f-json').value = ''; $('#json-msg').innerHTML = ''; };
+
+    // Применить данные из JSON в поля карточки
+    $('#json-apply').onclick = () => {
+      const raw = ($('#f-json').value || '').trim();
+      const msg = $('#json-msg');
+      if (!raw) { msg.innerHTML = '<div class="msg bad" style="margin-top:8px">Вставь JSON первым</div>'; return; }
+      let data;
+      try {
+        const clean = raw.replace(/^```(?:json)?/i, '').replace(/```\s*$/, '').trim();
+        const start = clean.indexOf('{');
+        const end = clean.lastIndexOf('}');
+        data = JSON.parse(clean.slice(start, end + 1));
+      } catch (e) {
+        msg.innerHTML = '<div class="msg bad" style="margin-top:8px">Не похоже на JSON: ' + esc(e.message) + '</div>';
+        return;
+      }
+      if (typeof data !== 'object' || data === null) {
+        msg.innerHTML = '<div class="msg bad" style="margin-top:8px">JSON должен быть объектом с полями КБЖУ</div>';
+        return;
+      }
+      const known = NUM_FIELDS.map(([k]) => k).concat(['absorb']);
+      let filled = 0;
+      for (const k of known) {
+        const v = data[k];
+        if (v !== undefined && v !== null && v !== '') {
+          const n = num(v);
+          if (n !== null) { if ($('#f-' + k)) $('#f-' + k).value = n; filled++; }
+        }
+      }
+      if (data.note) $('#f-note').value = typeof data.note === 'string' ? data.note : String(data.note);
+      msg.innerHTML = '<div class="msg" style="margin-top:8px">Готово: заполнено полей — ' + filled + '. Проверь значения и нажми «Сохранить».</div>';
+    };
+
+    if (ing.usda) {
+      const btn = $('#dlg-usda');
+      if (btn) btn.onclick = () => {
+        const u = ing.usda;
+        for (const [k] of NUM_FIELDS) {
+          if (u[k] != null) $('#f-' + k).value = u[k];
+        }
+        toast('Подставлены справочные значения — проверь по упаковке');
+      };
+    }
+
+    if (existing) {
+      $('#dlg-del').onclick = () => {
+        if (!confirm('Удалить «' + existing.name + '»? История рецептов останется, но продукт исчезнет из новых.')) return;
+        S.ingredients = S.ingredients.filter((i) => i.id !== existing.id);
+        ingMapCache = null;
+        save(); close(); render();
+      };
+    }
+
+    $('#dlg-save').onclick = () => {
+      const name = $('#f-name').value.trim();
+      if (!name) { toast('Нужно название'); return; }
+
+      const roles = $$('[data-role]').filter((c) => c.checked).map((c) => c.getAttribute('data-role'));
+      const cat = $('#f-cat').value;
+      const heat = $('#f-heat').value;
+
+      const out = {
+        id: ing.id,
+        name,
+        cat,
+        roles: roles.length ? roles : [cat],
+        absorb: num($('#f-absorb').value),
+        heat,
+        thermo: heat === 'cold' ? 'cold' : 'hot',
+        min: num($('#f-min').value),
+        max: num($('#f-max').value),
+        def: num($('#f-def').value),
+        tags: $('#f-tags').value.split(',').map((s) => s.trim()).filter(Boolean),
+        subs: $$('#f-subs option').filter((o) => o.selected).map((o) => o.value),
+        note: $('#f-note').value.trim(),
+        avail: $('#f-avail').checked,
+        src: ing.src || 'manual',
+        usda: ing.usda || null
+      };
+
+      if (out.absorb == null) out.absorb = 1;
+      if (out.min == null) out.min = 1;
+      if (out.max == null) out.max = 100;
+      if (out.def == null) out.def = 10;
+
+      if (out.min > out.max) { toast('Мин. вес больше максимального'); return; }
+
+      for (const [k] of NUM_FIELDS) out[k] = num($('#f-' + k).value);
+
+      // Двусторонняя привязка замен: если A заменяется на B, то B заменяется на A.
+      // Синхронизируем обратные ссылки в карточках других продуктов.
+      for (const i of S.ingredients) {
+        if (i.id === ing.id) continue;
+        const subs = i.subs || [];
+        const had = subs.includes(ing.id);
+        const keep = out.subs.includes(i.id);
+        if (keep && !had) {
+          subs.push(ing.id);
+          i.subs = subs;
+        } else if (had && !keep) {
+          i.subs = subs.filter((s) => s !== ing.id);
+        }
+      }
+
+      const idx = S.ingredients.findIndex((i) => i.id === ing.id);
+      if (idx >= 0) S.ingredients[idx] = out; else S.ingredients.push(out);
+      ingMapCache = null;
+      save(); close(); render();
+      toast('Сохранено');
+    };
+  }
+
+  function renderHist() {
+    const hist = S.history.slice().sort((a, b) => b.date.localeCompare(a.date));
+    if (!hist.length) {
+      $('#screen-hist').innerHTML = `<div class="panel"><div class="tag-note" style="margin:0">История пуста. Сгенерируй неделю — всё сохранится здесь и больше не повторится.</div></div>`;
+      return;
+    }
+
+    const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+    const byMonth = {};
+    for (const r of hist) {
+      const m = r.date.slice(0, 7);
+      (byMonth[m] = byMonth[m] || []).push(r);
+    }
+
+    let html = '';
+    for (const m of Object.keys(byMonth).sort().reverse()) {
+      const [y, mm] = m.split('-');
+      html += `<div class="panel"><div class="tag-note" style="margin:0 0 4px"><b>${MONTHS[Number(mm) - 1]} ${y}</b> · ${byMonth[m].length} записей</div>`;
+      html += byMonth[m].map((r) => `<div class="hist-row">
+        <span class="d">${fmtDate(r.date)} ${weekday(r.date)}</span>
+        <span class="t">${esc(r.baseName)} · ${r.kcal} ккал · ${r.confidence} %</span>
+        <button class="ghost" data-act="del-recipe" data-date="${r.date}">✕</button>
+      </div>`).join('');
+      html += '</div>';
+    }
+    $('#screen-hist').innerHTML = html;
+  }
+
+  function renderRules() {
+    const st = S.settings;
+    const pairs = Object.keys(S.pairs).sort();
+    const ingName = (id) => (ingMap()[id] || { name: id }).name;
+
+    let html = `
+    <div class="panel">
+      <div class="tag-note" style="margin:0 0 6px"><b>Вес факторов в оценке</b> (сумма около 1)</div>
+      <div class="grid-fields">
+        ${['taste', 'nutrition', 'tech', 'novelty'].map((k) => `
+          <label class="field">${({ taste: 'вкус', nutrition: 'питание', tech: 'техника', novelty: 'новизна' })[k]}
+            <input class="w" data-w="${k}" type="number" step="0.05" value="${st.we[k]}"></label>`).join('')}
+      </div>
+      <div class="tag-note" style="margin-top:6px">Порог уверенности: ниже него рецепт не показывается</div>
+      <label class="field"><input id="r-minconf" type="number" value="${st.minConfidence}"></label>
+    </div>
+    <div class="panel">
+      <div class="tag-note" style="margin:0 0 6px"><b>Cooldown по категориям, дней</b></div>
+      <div class="grid-fields">
+        ${Object.keys(st.cooldown).map((k) => `
+          <label class="field">${CAT_NAMES[k] || k}
+            <input class="cd" data-cd="${k}" type="number" min="0" value="${st.cooldown[k]}"></label>`).join('')}
+      </div>
+      <div class="row2" style="margin-top:8px">
+        <label class="field">Макс. жиров в рецепте<input id="r-maxfats" type="number" min="1" max="4" value="${st.maxFats}"></label>
+        <label class="field">Макс. топпингов<input id="r-maxtops" type="number" min="1" max="3" value="${st.maxTops}"></label>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="tag-note" style="margin:0 0 6px"><b>Вкусовая матрица</b> · от −2 (конфликт) до +2 (сочетается)</div>
+      <div style="max-height:420px;overflow-y:auto">
+      ${pairs.map((k) => {
+        const [a, b] = k.split('|');
+        return `<div class="rule-row">
+          <span class="sp">${esc(ingName(a))} × ${esc(ingName(b))}</span>
+          <select data-pair="${k}">
+            ${[-2, -1, 0, 1, 2].map((v) => `<option value="${v}"${S.pairs[k] === v ? ' selected' : ''}>${v > 0 ? '+' + v : v}</option>`).join('')}
+          </select>
+        </div>`;
+      }).join('')}
+      </div>
+    </div>`;
+
+    $('#screen-rules').innerHTML = html;
+
+    $$('.w').forEach((el) => {
+      el.onchange = () => { S.settings.we[el.getAttribute('data-w')] = num(el.value) || 0; save(); };
+    });
+    $$('.cd').forEach((el) => {
+      el.onchange = () => { S.settings.cooldown[el.getAttribute('data-cd')] = num(el.value) || 0; save(); };
+    });
+    $$('select[data-pair]').forEach((el) => {
+      el.onchange = () => { S.pairs[el.getAttribute('data-pair')] = Number(el.value); save(); };
+    });
+
+    const mc = $('#r-minconf');
+    if (mc) mc.onchange = () => { S.settings.minConfidence = num(mc.value) || 0; save(); };
+    const mf = $('#r-maxfats');
+    if (mf) mf.onchange = () => { S.settings.maxFats = num(mf.value) || 1; save(); };
+    const mt = $('#r-maxtops');
+    if (mt) mt.onchange = () => { S.settings.maxTops = num(mt.value) || 1; save(); };
+  }
+
+  function renderData() {
+    const hist = S.history.length;
+    const kb = Math.round(JSON.stringify(S).length / 1024);
+    let backup = 'ещё не делался';
+    if (S.lastBackup) backup = new Date(S.lastBackup).toLocaleString('ru-RU');
+    const saved = S._savedAt ? new Date(S._savedAt).toLocaleString('ru-RU') : '—';
+    const onlyOne = Store.mode === 'ls' || Store.mode === 'idb';
+    const none = Store.mode === 'none';
+
+    $('#screen-data').innerHTML = `
+    <div class="panel">
+      <div class="tag-note" style="margin:0 0 8px">
+        Хранилище: <b>${esc(Store.modeLabel())}</b><br>
+        История: <b>${hist}</b> рецептов · размер состояния ~ <b>${kb} КБ</b><br>
+        Последнее сохранение: <b>${esc(saved)}</b><br>
+        Последний бэкап: <b>${esc(backup)}</b>
+      </div>
+      ${none ? '<div class="msg bad">Хранилище недоступно: данные не сохраняются после закрытия страницы.</div>' : (onlyOne ? '<div class="msg">Доступно только одно хранилище. Если браузер почистит данные — всё пропадёт. Экспортируй файл после каждой генерации.</div>' : '')}
+      <button class="primary" data-act="export">Экспортировать в файл</button>
+      <div style="height:8px"></div>
+      <label class="field">Импорт из файла
+        <input id="import-file" type="file" accept="application/json,.json">
+      </label>
+    </div>
+    <div class="panel">
+      <div class="tag-note" style="margin:0 0 8px">История хранится вечно и не чистится сама. Сброс — только вручную.</div>
+      <button class="ghost" data-act="reset-history">Сбросить историю рецептов</button>
+      <div style="height:8px"></div>
+      <button class="ghost" data-act="reset-seed">Сбросить зерно случайности</button>
+    </div>
+    <div class="panel">
+      <div class="tag-note" style="margin:0 0 8px">Профиль расчёта норм: мужчина 35 лет, 72.5 кг, 175 см, активность низкая физическая. Нормы — МР 2.3.1.0253-21, омега-3 — EFSA.</div>
+      <div class="tag-note" style="margin:0">Белок на приём: ${RDA.proteinPerMeal} г · магний ${RDA.mg} мг · железо ${RDA.fe} мг · цинк ${RDA.zn} мг · селен ${RDA.se} мкг · B12 ${RDA.b12} мкг · клетчатка ${RDA.fiber} г</div>
+    </div>`;
+
+    const inp = $('#import-file');
+    if (inp) inp.onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        const data = await Store.importFile(f);
+        if (!data || !data.ingredients) throw new Error('В файле нет каталога ингредиентов');
+        S = normalizeState(data);
+        ingMapCache = null;
+        await Store.set(S);
+        render();
+        toast('Импортировано');
+      } catch (err) {
+        toast(err.message || 'Ошибка импорта');
+      }
+    };
+  }
+
+  async function doGenerate() {
+    const days = Math.max(1, Math.min(14, num($('#g-days').value) || 5));
+    const start = $('#g-date').value || tomorrowISO();
+
+    S.settings.kcalMin = num($('#g-kmin').value) || 400;
+    S.settings.kcalMax = num($('#g-kmax').value) || 450;
+    if (S.settings.kcalMax < S.settings.kcalMin) S.settings.kcalMax = S.settings.kcalMin + 20;
+    S.settings.weightCap = num($('#g-cap').value) || 300;
+    S.settings.brew = $('#g-brew').value;
+    S.settings.liquid = $('#g-liquid').checked;
+    S.ui = { days, start };
+    save();
+
+    const msg = $('#gen-msg');
+    msg.innerHTML = '<div class="msg">Генерирую…</div>';
+    await new Promise((r) => setTimeout(r, 30));
+
+    let res;
+    try {
+      res = Engine.generate({
+        settings: S.settings,
+        ingredients: S.ingredients,
+        pairs: S.pairs,
+        history: S.history,
+        startDate: start,
+        days,
+        seed: (S.seed = (Math.random() * 1e9) >>> 0)
+      });
+    } catch (e) {
+      msg.innerHTML = '<div class="msg bad">Ошибка движка: ' + esc(e.message) + '</div>';
+      return;
+    }
+
+    if (!res.ok) {
+      msg.innerHTML = '<div class="msg bad">' + esc(res.error) + '</div>';
+      if (res.recipes && res.recipes.length) commitRecipes(res.recipes);
+      return;
+    }
+
+    commitRecipes(res.recipes);
+    S.lastDates = res.recipes.map((r) => r.date);
+    save();
+    render();
+    toast('Готово: ' + res.recipes.length + ' дн.');
+  }
+
+  function commitRecipes(recipes) {
+    for (const r of recipes) {
+      S.history = S.history.filter((h) => h.date !== r.date);
+      S.history.push(r);
+    }
+    S.history.sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  async function regenDay(date) {
+    const res = Engine.generate({
+      settings: S.settings,
+      ingredients: S.ingredients,
+      pairs: S.pairs,
+      history: S.history.filter((h) => h.date !== date),
+      startDate: date,
+      days: 1,
+      seed: (S.seed = (Math.random() * 1e9) >>> 0)
+    });
+    if (!res.ok) { toast(res.error); return; }
+    commitRecipes(res.recipes);
+    save();
+    render();
+    toast('День обновлён');
+  }
+
+  function setScreen(name) {
+    screen = name;
+    $$('.tabs button').forEach((b) => b.classList.toggle('on', b.getAttribute('data-screen') === name));
+    $$('.screen').forEach((s) => s.classList.toggle('on', s.id === 'screen-' + name));
+    render();
+  }
+
+  function render() {
+    if (screen === 'gen') renderGen();
+    else if (screen === 'cat') renderCat();
+    else if (screen === 'hist') renderHist();
+    else if (screen === 'rules') renderRules();
+    else if (screen === 'data') renderData();
+
+    const filled = S.ingredients.filter((i) => i.kcal != null).length;
+    $('#subtitle').textContent = `${S.ingredients.length} ингредиентов · ${filled} с КБЖУ · ${S.history.length} рецептов в истории`;
+  }
+
+  function bind() {
+    document.addEventListener('click', (e) => {
+      const tab = e.target.closest('.tabs button');
+      if (tab) { setScreen(tab.getAttribute('data-screen')); return; }
+
+      const el = e.target.closest('[data-act]');
+      if (!el) return;
+      const act = el.getAttribute('data-act');
+
+      if (act === 'generate') { doGenerate(); return; }
+      if (act === 'goto-bases') {
+        setScreen('cat');
+        const first = S.ingredients.find((i) => (i.roles || []).includes('base') && i.kcal == null);
+        if (first) openIngDialog(first.id); else toast('Все основы заполнены');
+        return;
+      }
+      if (act === 'add-ing') { openIngDialog(null); return; }
+      if (act === 'edit-ing') { openIngDialog(el.getAttribute('data-id')); return; }
+      if (act === 'toggle-avail') {
+        const i = S.ingredients.find((x) => x.id === el.getAttribute('data-id'));
+        if (i) { i.avail = !i.avail; save(); render(); }
+        return;
+      }
+      if (act === 'ai-prompt') {
+        const r = S.history.find((h) => h.date === el.getAttribute('data-date'));
+        if (r) openPrompt(r);
+        return;
+      }
+      if (act === 'regen') { regenDay(el.getAttribute('data-date')); return; }
+      if (act === 'del-recipe') {
+        const d = el.getAttribute('data-date');
+        if (!confirm('Удалить рецепт на ' + fmtDate(d) + '?')) return;
+        S.history = S.history.filter((h) => h.date !== d);
+        S.lastDates = (S.lastDates || []).filter((x) => x !== d);
+        save(); render();
+        return;
+      }
+      if (act === 'export') {
+        S.lastBackup = new Date().toISOString();
+        Store.exportFile(S);
+        save();
+        toast('Файл сохранён в загрузки');
+        return;
+      }
+      if (act === 'reset-history') {
+        if (!confirm('Удалить всю историю рецептов? Каталог и настройки останутся.')) return;
+        S.history = []; S.lastDates = []; save(); render();
+        toast('История очищена');
+        return;
+      }
+      if (act === 'reset-seed') {
+        S.seed = (Math.random() * 1e9) >>> 0; save(); render();
+        toast('Зерно обновлено');
+        return;
+      }
+    });
+  }
+
+  async function init() {
+    await Store.init();
+    const stored = await Store.get();
+    S = normalizeState(stored);
+    await Store.set(S);
+    Store.persist().catch(() => {});
+    bind();
+    render();
+
+    if (S.history.length && S.lastBackup) {
+      const days = (Date.now() - new Date(S.lastBackup).getTime()) / 86400000;
+      if (days > (S.settings.backupReminderDays || 7)) {
+        toast('Давно не было бэкапа — загляни в «Данные»');
+      }
+    }
+  }
+
+  return { init, render, state: () => S };
+})();
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => { App.init(); });
+} else {
+  App.init();
+}
+</script>
+</body>
+</html>
